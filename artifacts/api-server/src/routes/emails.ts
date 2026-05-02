@@ -7,6 +7,7 @@ import { eq, and, desc, count } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
 import { sendMail } from "../lib/mailer";
 import { triggerWebhooks } from "../lib/webhooks";
+import { injectTracking, getBaseUrl } from "../lib/injectTracking";
 import {
   ListEmailsQueryParams,
   SendEmailBody,
@@ -57,6 +58,9 @@ router.get("/emails", requireAuth, async (req, res) => {
         errorMessage: e.errorMessage,
         createdAt: e.createdAt,
         sentAt: e.sentAt,
+        openedAt: e.openedAt,
+        openCount: e.openCount,
+        clickCount: e.clickCount,
       })),
       total: totalResult[0]?.count ?? 0,
       page,
@@ -100,6 +104,10 @@ router.post("/emails", async (req, res) => {
     const emailId = randomBytes(16).toString("hex");
     const { to, from, subject, html, text, replyTo } = parsed.data;
 
+    // Inject open/click tracking into HTML
+    const baseUrl = getBaseUrl(req.headers.host);
+    const trackedHtml = html ? injectTracking(html, emailId, baseUrl) : null;
+
     // Save as queued
     await db.insert(emailsTable).values({
       id: emailId,
@@ -108,7 +116,7 @@ router.post("/emails", async (req, res) => {
       to,
       from: from ?? "",
       subject,
-      html: html ?? null,
+      html: trackedHtml ?? null,
       textBody: text ?? null,
       replyTo: replyTo ?? null,
       status: "queued",
@@ -122,7 +130,7 @@ router.post("/emails", async (req, res) => {
 
     // Attempt send
     try {
-      await sendMail(apiKey.userId, { to, from, subject, html, text, replyTo });
+      await sendMail(apiKey.userId, { to, from, subject, html: trackedHtml ?? undefined, text, replyTo });
       await db
         .update(emailsTable)
         .set({ status: "sent", sentAt: new Date() })
@@ -186,6 +194,9 @@ router.get("/emails/:id", requireAuth, async (req, res) => {
       errorMessage: email.errorMessage,
       createdAt: email.createdAt,
       sentAt: email.sentAt,
+      openedAt: email.openedAt,
+      openCount: email.openCount,
+      clickCount: email.clickCount,
     });
   } catch (err) {
     req.log.error(err);

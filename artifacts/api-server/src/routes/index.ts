@@ -6,6 +6,7 @@ import formsRouter from "./forms";
 import smtpRouter from "./smtp";
 import dashboardRouter from "./dashboard";
 import webhooksRouter from "./webhooks";
+import trackingRouter from "./tracking";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(formsRouter);
 router.use(smtpRouter);
 router.use(dashboardRouter);
 router.use(webhooksRouter);
+router.use(trackingRouter);
 
 export default router;

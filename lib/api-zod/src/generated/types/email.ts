@@ -16,4 +16,7 @@ export interface Email {
   errorMessage?: string | null;
   createdAt: Date;
   sentAt?: Date | null;
+  openedAt?: Date | null;
+  openCount: number;
+  clickCount: number;
 }

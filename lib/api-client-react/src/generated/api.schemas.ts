@@ -47,6 +47,9 @@ export interface Email {
   errorMessage?: string | null;
   createdAt: string;
   sentAt?: string | null;
+  openedAt?: string | null;
+  openCount: number;
+  clickCount: number;
 }
 
 export interface EmailListResponse {

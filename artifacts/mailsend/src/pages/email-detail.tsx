@@ -4,7 +4,7 @@ import { useParams, Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { format, parseISO } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, MousePointerClick, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function EmailDetail() {
@@ -36,9 +36,10 @@ export function EmailDetail() {
           </Card>
         ) : email ? (
           <div className="grid gap-6">
+            {/* Header card */}
             <Card className="border-border shadow-sm overflow-hidden">
               <div className="border-b border-border bg-muted/30 px-6 py-4 flex items-center justify-between">
-                <Badge 
+                <Badge
                   variant={email.status === "sent" ? "default" : email.status === "failed" ? "destructive" : "secondary"}
                   className="font-mono text-xs uppercase"
                 >
@@ -72,10 +73,53 @@ export function EmailDetail() {
               </CardContent>
             </Card>
 
-            {/* Note: The API spec for Email doesn't include the body/html content. 
-                In a real system it might, but we only have what's in the spec. */}
+            {/* Engagement stats */}
+            {email.status === "sent" && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Card className="border-border shadow-sm">
+                  <CardContent className="p-6 flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Eye className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Opens</p>
+                      <p className="text-2xl font-bold font-mono">{email.openCount ?? 0}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border shadow-sm">
+                  <CardContent className="p-6 flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-2/10">
+                      <MousePointerClick className="w-5 h-5 text-chart-2" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Link Clicks</p>
+                      <p className="text-2xl font-bold font-mono">{email.clickCount ?? 0}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border shadow-sm">
+                  <CardContent className="p-6 flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/10">
+                      <Clock className="w-5 h-5 text-green-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">First Opened</p>
+                      <p className="text-sm font-mono font-semibold">
+                        {email.openedAt
+                          ? format(parseISO(email.openedAt), "MMM d, HH:mm")
+                          : <span className="text-muted-foreground font-normal">Not yet</span>}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
             <div className="text-center text-muted-foreground font-mono text-sm p-8 border border-dashed border-border rounded-md">
-              Message body retention is disabled.
+              Message body retention is disabled. Tracking pixel and link rewriting are active for HTML emails.
             </div>
           </div>
         ) : (

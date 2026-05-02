@@ -555,7 +555,15 @@ components:
           type: string
           format: date-time
           nullable: true
-      required: [id, to, from, subject, status, createdAt]
+        openedAt:
+          type: string
+          format: date-time
+          nullable: true
+        openCount:
+          type: integer
+        clickCount:
+          type: integer
+      required: [id, to, from, subject, status, createdAt, openCount, clickCount]
 
     EmailListResponse:
       type: object

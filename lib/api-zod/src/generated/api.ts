@@ -64,6 +64,9 @@ export const ListEmailsResponse = zod.object({
       errorMessage: zod.string().nullish(),
       createdAt: zod.coerce.date(),
       sentAt: zod.coerce.date().nullish(),
+      openedAt: zod.coerce.date().nullish(),
+      openCount: zod.number(),
+      clickCount: zod.number(),
     }),
   ),
   total: zod.number(),
@@ -109,6 +112,9 @@ export const GetEmailResponse = zod.object({
   errorMessage: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   sentAt: zod.coerce.date().nullish(),
+  openedAt: zod.coerce.date().nullish(),
+  openCount: zod.number(),
+  clickCount: zod.number(),
 });
 
 /**
