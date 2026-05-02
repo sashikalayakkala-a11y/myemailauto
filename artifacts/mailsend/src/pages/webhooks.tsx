@@ -5,6 +5,7 @@ import {
   useCreateWebhook,
   useDeleteWebhook,
   useListWebhookDeliveries,
+  CreateWebhookBodyEventsItem,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,7 +55,7 @@ export function Webhooks() {
     }
 
     createMutation.mutate(
-      { data: { url, events: selectedEvents } },
+      { data: { url, events: selectedEvents as CreateWebhookBodyEventsItem[] } },
       {
         onSuccess: (data) => {
           setNewSecret({ id: data.id, secret: data.secret });
@@ -231,8 +232,9 @@ function WebhookRow({
   deleting: boolean;
 }) {
   const { data: deliveries, isLoading: loadingDeliveries } = useListWebhookDeliveries(
-    { id: webhook.id },
-    { query: { enabled: isExpanded } },
+    webhook.id,
+    undefined,
+    { query: { enabled: isExpanded, queryKey: [`/api/webhooks/${webhook.id}/deliveries`] as const } },
   );
 
   return (

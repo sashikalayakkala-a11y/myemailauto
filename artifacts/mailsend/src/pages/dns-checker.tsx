@@ -80,7 +80,7 @@ export function DnsChecker() {
     queryParams
       ? { domain: queryParams.domain, dkimSelector: queryParams.dkimSelector }
       : { domain: "" },
-    { enabled: !!queryParams },
+    { query: { enabled: !!queryParams, queryKey: [`/api/dns-check`, queryParams] as const } },
   );
 
   const result = data as DnsResult | undefined;

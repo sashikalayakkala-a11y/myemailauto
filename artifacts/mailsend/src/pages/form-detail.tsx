@@ -13,8 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export function FormDetail() {
   const params = useParams();
   const id = params.id as string;
-  const { data: form, isLoading: loadingForm } = useGetForm(id, { query: { enabled: !!id } });
-  const { data: submissionsData, isLoading: loadingSubmissions } = useListFormSubmissions(id, { query: { enabled: !!id } });
+  const { data: form, isLoading: loadingForm } = useGetForm(id, { query: { enabled: !!id, queryKey: [`/api/forms/${id}`] as const } });
+  const { data: submissionsData, isLoading: loadingSubmissions } = useListFormSubmissions(id, undefined, { query: { enabled: !!id, queryKey: [`/api/forms/${id}/submissions`] as const } });
   
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();

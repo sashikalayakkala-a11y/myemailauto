@@ -208,7 +208,7 @@ function EmailRow({
 }
 
 function EmailDetail({ id, onBack }: { id: string; onBack: () => void }) {
-  const { data: email, isLoading } = useGetInboundEmail({ id });
+  const { data: email, isLoading } = useGetInboundEmail(id);
   const deleteMutation = useDeleteInboundEmail();
   const { toast } = useToast();
 

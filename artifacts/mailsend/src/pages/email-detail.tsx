@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export function EmailDetail() {
   const params = useParams();
   const id = params.id as string;
-  const { data: email, isLoading } = useGetEmail(id, { query: { enabled: !!id } });
+  const { data: email, isLoading } = useGetEmail(id, { query: { enabled: !!id, queryKey: [`/api/emails/${id}`] as const } });
 
   return (
     <AppLayout>
