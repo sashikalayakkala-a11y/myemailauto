@@ -256,6 +256,193 @@ export const TestSmtpConfigResponse = zod.object({
 });
 
 /**
+ * @summary List email templates
+ */
+export const ListTemplatesResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  subject: zod.string(),
+  htmlBody: zod.string(),
+  textBody: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListTemplatesResponse = zod.array(ListTemplatesResponseItem);
+
+/**
+ * @summary Create an email template
+ */
+export const CreateTemplateBody = zod.object({
+  name: zod.string(),
+  subject: zod.string(),
+  htmlBody: zod.string(),
+  textBody: zod.string().optional(),
+});
+
+/**
+ * @summary Get a template
+ */
+export const GetTemplateParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetTemplateResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  subject: zod.string(),
+  htmlBody: zod.string(),
+  textBody: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a template
+ */
+export const UpdateTemplateParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateTemplateBody = zod.object({
+  name: zod.string().optional(),
+  subject: zod.string().optional(),
+  htmlBody: zod.string().optional(),
+  textBody: zod.string().optional(),
+});
+
+export const UpdateTemplateResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  subject: zod.string(),
+  htmlBody: zod.string(),
+  textBody: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a template
+ */
+export const DeleteTemplateParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Send an email using a saved template (API key auth)
+ */
+export const SendTemplateHeader = zod.object({
+  "x-api-key": zod.string(),
+});
+
+export const SendTemplateBody = zod.object({
+  templateId: zod.string(),
+  to: zod.string(),
+  from: zod.string().optional(),
+  replyTo: zod.string().optional(),
+  variables: zod.record(zod.string(), zod.unknown()).optional(),
+});
+
+export const SendTemplateResponse = zod.object({
+  id: zod.string(),
+  status: zod.enum(["sent", "queued", "failed"]),
+  message: zod.string(),
+});
+
+/**
+ * @summary Send multiple emails in one call (API key auth)
+ */
+export const BatchSendEmailsHeader = zod.object({
+  "x-api-key": zod.string(),
+});
+
+export const batchSendEmailsBodyEmailsMax = 50;
+
+export const BatchSendEmailsBody = zod.object({
+  emails: zod
+    .array(
+      zod.object({
+        to: zod.string(),
+        from: zod.string(),
+        subject: zod.string(),
+        html: zod.string().optional(),
+        text: zod.string().optional(),
+        replyTo: zod.string().optional(),
+      }),
+    )
+    .max(batchSendEmailsBodyEmailsMax),
+});
+
+export const BatchSendEmailsResponse = zod.object({
+  results: zod.array(
+    zod.object({
+      id: zod.string(),
+      status: zod.enum(["sent", "queued", "failed"]),
+      message: zod.string(),
+    }),
+  ),
+  sent: zod.number(),
+  failed: zod.number(),
+});
+
+/**
+ * @summary List suppressed email addresses
+ */
+export const ListSuppressionsResponseItem = zod.object({
+  id: zod.string(),
+  email: zod.string(),
+  reason: zod.enum(["bounced", "complained", "unsubscribed", "manual"]),
+  createdAt: zod.coerce.date(),
+});
+export const ListSuppressionsResponse = zod.array(ListSuppressionsResponseItem);
+
+/**
+ * @summary Add an email address to the suppression list
+ */
+export const AddSuppressionBody = zod.object({
+  email: zod.string(),
+  reason: zod
+    .enum(["bounced", "complained", "unsubscribed", "manual"])
+    .optional(),
+});
+
+/**
+ * @summary Remove an address from the suppression list
+ */
+export const RemoveSuppressionParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Check SPF, DKIM, and DMARC records for a domain
+ */
+export const checkDnsQueryDkimSelectorDefault = `mail`;
+
+export const CheckDnsQueryParams = zod.object({
+  domain: zod.coerce.string(),
+  dkimSelector: zod.coerce.string().default(checkDnsQueryDkimSelectorDefault),
+});
+
+export const CheckDnsResponse = zod.object({
+  domain: zod.string(),
+  spf: zod.object({
+    valid: zod.boolean(),
+    record: zod.string().nullish(),
+    detail: zod.string(),
+  }),
+  dkim: zod.object({
+    valid: zod.boolean(),
+    record: zod.string().nullish(),
+    detail: zod.string(),
+  }),
+  dmarc: zod.object({
+    valid: zod.boolean(),
+    record: zod.string().nullish(),
+    detail: zod.string(),
+  }),
+  overallScore: zod.number(),
+});
+
+/**
  * @summary List webhook endpoints
  */
 export const ListWebhooksResponseItem = zod.object({

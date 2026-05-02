@@ -22,6 +22,12 @@ tags:
     description: SMTP configuration
   - name: webhooks
     description: Webhook endpoint management
+  - name: templates
+    description: Email template management
+  - name: suppressions
+    description: Email suppression list
+  - name: dns
+    description: DNS health checks
 paths:
   /healthz:
     get:
@@ -342,6 +348,228 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TestSmtpResponse"
+
+  # ---------- TEMPLATES ----------
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List email templates
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmailTemplate"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create an email template
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateBody"
+      responses:
+        "201":
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplate"
+
+  /templates/{id}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a template
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplate"
+    put:
+      operationId: updateTemplate
+      tags: [templates]
+      summary: Update a template
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTemplateBody"
+      responses:
+        "200":
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplate"
+    delete:
+      operationId: deleteTemplate
+      tags: [templates]
+      summary: Delete a template
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ---------- TEMPLATE SEND ----------
+  /emails/send-template:
+    post:
+      operationId: sendTemplate
+      tags: [emails]
+      summary: Send an email using a saved template (API key auth)
+      parameters:
+        - name: x-api-key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendTemplateBody"
+      responses:
+        "200":
+          description: Email queued/sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendEmailResponse"
+
+  # ---------- BATCH SEND ----------
+  /emails/batch:
+    post:
+      operationId: batchSendEmails
+      tags: [emails]
+      summary: Send multiple emails in one call (API key auth)
+      parameters:
+        - name: x-api-key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchSendBody"
+      responses:
+        "200":
+          description: Batch results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchSendResponse"
+
+  # ---------- SUPPRESSIONS ----------
+  /suppressions:
+    get:
+      operationId: listSuppressions
+      tags: [suppressions]
+      summary: List suppressed email addresses
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: Suppression list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Suppression"
+    post:
+      operationId: addSuppression
+      tags: [suppressions]
+      summary: Add an email address to the suppression list
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSuppressionBody"
+      responses:
+        "201":
+          description: Added suppression
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Suppression"
+
+  /suppressions/{id}:
+    delete:
+      operationId: removeSuppression
+      tags: [suppressions]
+      summary: Remove an address from the suppression list
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+
+  # ---------- DNS CHECK ----------
+  /dns-check:
+    get:
+      operationId: checkDns
+      tags: [dns]
+      summary: Check SPF, DKIM, and DMARC records for a domain
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: dkimSelector
+          in: query
+          schema:
+            type: string
+            default: mail
+      responses:
+        "200":
+          description: DNS check results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DnsCheckResult"
 
   # ---------- WEBHOOKS ----------
   /webhooks:
@@ -840,6 +1068,144 @@ components:
             type: string
             enum: [email.sent, email.failed]
       required: [url, events]
+
+    EmailTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        subject:
+          type: string
+        htmlBody:
+          type: string
+        textBody:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, subject, htmlBody, createdAt, updatedAt]
+
+    CreateTemplateBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        htmlBody:
+          type: string
+        textBody:
+          type: string
+      required: [name, subject, htmlBody]
+
+    UpdateTemplateBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        htmlBody:
+          type: string
+        textBody:
+          type: string
+
+    SendTemplateBody:
+      type: object
+      properties:
+        templateId:
+          type: string
+        to:
+          type: string
+        from:
+          type: string
+        replyTo:
+          type: string
+        variables:
+          type: object
+          additionalProperties: true
+      required: [templateId, to]
+
+    BatchSendBody:
+      type: object
+      properties:
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/SendEmailBody"
+          maxItems: 50
+      required: [emails]
+
+    BatchSendResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SendEmailResponse"
+        sent:
+          type: integer
+        failed:
+          type: integer
+      required: [results, sent, failed]
+
+    Suppression:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        reason:
+          type: string
+          enum: [bounced, complained, unsubscribed, manual]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, email, reason, createdAt]
+
+    CreateSuppressionBody:
+      type: object
+      properties:
+        email:
+          type: string
+        reason:
+          type: string
+          enum: [bounced, complained, unsubscribed, manual]
+      required: [email]
+
+    DnsRecord:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        record:
+          type: string
+          nullable: true
+        detail:
+          type: string
+      required: [valid, detail]
+
+    DnsCheckResult:
+      type: object
+      properties:
+        domain:
+          type: string
+        spf:
+          $ref: "#/components/schemas/DnsRecord"
+        dkim:
+          $ref: "#/components/schemas/DnsRecord"
+        dmarc:
+          $ref: "#/components/schemas/DnsRecord"
+        overallScore:
+          type: integer
+      required: [domain, spf, dkim, dmarc, overallScore]
 
     WebhookDelivery:
       type: object

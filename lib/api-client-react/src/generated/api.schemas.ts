@@ -222,6 +222,97 @@ export interface CreateWebhookBody {
   events: CreateWebhookBodyEventsItem[];
 }
 
+export interface EmailTemplate {
+  id: string;
+  name: string;
+  subject: string;
+  htmlBody: string;
+  textBody?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTemplateBody {
+  name: string;
+  subject: string;
+  htmlBody: string;
+  textBody?: string;
+}
+
+export interface UpdateTemplateBody {
+  name?: string;
+  subject?: string;
+  htmlBody?: string;
+  textBody?: string;
+}
+
+export type SendTemplateBodyVariables = { [key: string]: unknown };
+
+export interface SendTemplateBody {
+  templateId: string;
+  to: string;
+  from?: string;
+  replyTo?: string;
+  variables?: SendTemplateBodyVariables;
+}
+
+export interface BatchSendBody {
+  /** @maxItems 50 */
+  emails: SendEmailBody[];
+}
+
+export interface BatchSendResponse {
+  results: SendEmailResponse[];
+  sent: number;
+  failed: number;
+}
+
+export type SuppressionReason =
+  (typeof SuppressionReason)[keyof typeof SuppressionReason];
+
+export const SuppressionReason = {
+  bounced: "bounced",
+  complained: "complained",
+  unsubscribed: "unsubscribed",
+  manual: "manual",
+} as const;
+
+export interface Suppression {
+  id: string;
+  email: string;
+  reason: SuppressionReason;
+  createdAt: string;
+}
+
+export type CreateSuppressionBodyReason =
+  (typeof CreateSuppressionBodyReason)[keyof typeof CreateSuppressionBodyReason];
+
+export const CreateSuppressionBodyReason = {
+  bounced: "bounced",
+  complained: "complained",
+  unsubscribed: "unsubscribed",
+  manual: "manual",
+} as const;
+
+export interface CreateSuppressionBody {
+  email: string;
+  reason?: CreateSuppressionBodyReason;
+}
+
+export interface DnsRecord {
+  valid: boolean;
+  record?: string | null;
+  detail: string;
+}
+
+export interface DnsCheckResult {
+  domain: string;
+  spf: DnsRecord;
+  dkim: DnsRecord;
+  dmarc: DnsRecord;
+  overallScore: number;
+}
+
 export type WebhookDeliveryStatus =
   (typeof WebhookDeliveryStatus)[keyof typeof WebhookDeliveryStatus];
 
@@ -263,6 +354,11 @@ export type ListFormSubmissionsParams = {
 export type SubmitFormBodyOne = { [key: string]: unknown };
 
 export type SubmitFormBodyTwo = { [key: string]: unknown };
+
+export type CheckDnsParams = {
+  domain: string;
+  dkimSelector?: string;
+};
 
 export type ListWebhookDeliveriesParams = {
   limit?: number;

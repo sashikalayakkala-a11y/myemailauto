@@ -1,15 +1,18 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Mail, ClipboardList, Key, Settings, LogOut, Webhook } from "lucide-react";
+import { LayoutDashboard, Mail, ClipboardList, Key, Settings, LogOut, Webhook, FileText, ShieldOff, Search } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Emails", href: "/emails", icon: Mail },
+  { name: "Templates", href: "/templates", icon: FileText },
   { name: "Forms", href: "/forms", icon: ClipboardList },
+  { name: "Suppressions", href: "/suppressions", icon: ShieldOff },
   { name: "API Keys", href: "/api-keys", icon: Key },
   { name: "SMTP Config", href: "/smtp", icon: Settings },
   { name: "Webhooks", href: "/webhooks", icon: Webhook },
+  { name: "DNS Checker", href: "/dns-checker", icon: Search },
 ];
 
 export function Sidebar() {

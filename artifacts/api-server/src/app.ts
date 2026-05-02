@@ -1,5 +1,7 @@
 import express, { type Express } from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
@@ -33,11 +35,24 @@ app.use(
   }),
 );
 
+app.use(helmet({ contentSecurityPolicy: false }));
+
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
 app.use(cors({ credentials: true, origin: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Rate limit: 120 email sends per minute per IP (API key endpoints)
+const sendLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests — rate limit exceeded. Try again in a minute." },
+  skip: (req) => req.method !== "POST",
+});
+app.use("/api/emails", sendLimiter);
 
 app.use(
   clerkMiddleware((req) => ({

@@ -18,6 +18,9 @@ import { FormDetail } from "@/pages/form-detail";
 import { ApiKeys } from "@/pages/api-keys";
 import { Smtp } from "@/pages/smtp";
 import { Webhooks } from "@/pages/webhooks";
+import { Templates } from "@/pages/templates";
+import { Suppressions } from "@/pages/suppressions";
+import { DnsChecker } from "@/pages/dns-checker";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -175,6 +178,9 @@ function ClerkProviderWithRoutes() {
             <Route path="/api-keys"><ProtectedRoute component={ApiKeys} /></Route>
             <Route path="/smtp"><ProtectedRoute component={Smtp} /></Route>
             <Route path="/webhooks"><ProtectedRoute component={Webhooks} /></Route>
+            <Route path="/templates"><ProtectedRoute component={Templates} /></Route>
+            <Route path="/suppressions"><ProtectedRoute component={Suppressions} /></Route>
+            <Route path="/dns-checker"><ProtectedRoute component={DnsChecker} /></Route>
             <Route component={NotFound} />
           </Switch>
           <Toaster />

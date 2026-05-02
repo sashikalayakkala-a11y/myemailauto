@@ -7,6 +7,9 @@ import smtpRouter from "./smtp";
 import dashboardRouter from "./dashboard";
 import webhooksRouter from "./webhooks";
 import trackingRouter from "./tracking";
+import templatesRouter from "./templates";
+import suppressionsRouter from "./suppressions";
+import dnsCheckRouter from "./dnsCheck";
 
 const router: IRouter = Router();
 
@@ -18,5 +21,8 @@ router.use(smtpRouter);
 router.use(dashboardRouter);
 router.use(webhooksRouter);
 router.use(trackingRouter);
+router.use(templatesRouter);
+router.use(suppressionsRouter);
+router.use(dnsCheckRouter);
 
 export default router;

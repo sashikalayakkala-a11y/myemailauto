@@ -20,12 +20,19 @@ import type {
   ActivityItem,
   ApiKey,
   ApiKeyCreated,
+  BatchSendBody,
+  BatchSendResponse,
+  CheckDnsParams,
   CreateApiKeyBody,
   CreateFormBody,
+  CreateSuppressionBody,
+  CreateTemplateBody,
   CreateWebhookBody,
   DashboardStats,
+  DnsCheckResult,
   Email,
   EmailListResponse,
+  EmailTemplate,
   FormEndpoint,
   FormSubmissionListResponse,
   GetRecentActivityParams,
@@ -35,12 +42,15 @@ import type {
   ListWebhookDeliveriesParams,
   SendEmailBody,
   SendEmailResponse,
+  SendTemplateBody,
   SmtpConfig,
   SubmitFormBodyOne,
   SubmitFormBodyTwo,
   SubmitFormResponse,
+  Suppression,
   TestSmtpBody,
   TestSmtpResponse,
+  UpdateTemplateBody,
   UpsertSmtpConfigBody,
   VolumeDataPoint,
   Webhook,
@@ -1401,6 +1411,936 @@ export const useTestSmtpConfig = <
 > => {
   return useMutation(getTestSmtpConfigMutationOptions(options));
 };
+
+/**
+ * @summary List email templates
+ */
+export const getListTemplatesUrl = () => {
+  return `/api/templates`;
+};
+
+export const listTemplates = async (
+  options?: RequestInit,
+): Promise<EmailTemplate[]> => {
+  return customFetch<EmailTemplate[]>(getListTemplatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTemplatesQueryKey = () => {
+  return [`/api/templates`] as const;
+};
+
+export const getListTemplatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTemplatesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplates>>> = ({
+    signal,
+  }) => listTemplates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTemplatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTemplates>>
+>;
+export type ListTemplatesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List email templates
+ */
+
+export function useListTemplates<
+  TData = Awaited<ReturnType<typeof listTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTemplatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create an email template
+ */
+export const getCreateTemplateUrl = () => {
+  return `/api/templates`;
+};
+
+export const createTemplate = async (
+  createTemplateBody: CreateTemplateBody,
+  options?: RequestInit,
+): Promise<EmailTemplate> => {
+  return customFetch<EmailTemplate>(getCreateTemplateUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTemplateBody),
+  });
+};
+
+export const getCreateTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTemplate>>,
+    TError,
+    { data: BodyType<CreateTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTemplate>>,
+  TError,
+  { data: BodyType<CreateTemplateBody> },
+  TContext
+> => {
+  const mutationKey = ["createTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTemplate>>,
+    { data: BodyType<CreateTemplateBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createTemplate(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTemplate>>
+>;
+export type CreateTemplateMutationBody = BodyType<CreateTemplateBody>;
+export type CreateTemplateMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create an email template
+ */
+export const useCreateTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTemplate>>,
+    TError,
+    { data: BodyType<CreateTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTemplate>>,
+  TError,
+  { data: BodyType<CreateTemplateBody> },
+  TContext
+> => {
+  return useMutation(getCreateTemplateMutationOptions(options));
+};
+
+/**
+ * @summary Get a template
+ */
+export const getGetTemplateUrl = (id: string) => {
+  return `/api/templates/${id}`;
+};
+
+export const getTemplate = async (
+  id: string,
+  options?: RequestInit,
+): Promise<EmailTemplate> => {
+  return customFetch<EmailTemplate>(getGetTemplateUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTemplateQueryKey = (id: string) => {
+  return [`/api/templates/${id}`] as const;
+};
+
+export const getGetTemplateQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTemplate>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTemplate>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTemplateQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTemplate>>> = ({
+    signal,
+  }) => getTemplate(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTemplate>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTemplateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTemplate>>
+>;
+export type GetTemplateQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a template
+ */
+
+export function useGetTemplate<
+  TData = Awaited<ReturnType<typeof getTemplate>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTemplate>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTemplateQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a template
+ */
+export const getUpdateTemplateUrl = (id: string) => {
+  return `/api/templates/${id}`;
+};
+
+export const updateTemplate = async (
+  id: string,
+  updateTemplateBody: UpdateTemplateBody,
+  options?: RequestInit,
+): Promise<EmailTemplate> => {
+  return customFetch<EmailTemplate>(getUpdateTemplateUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateTemplateBody),
+  });
+};
+
+export const getUpdateTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTemplate>>,
+    TError,
+    { id: string; data: BodyType<UpdateTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTemplate>>,
+  TError,
+  { id: string; data: BodyType<UpdateTemplateBody> },
+  TContext
+> => {
+  const mutationKey = ["updateTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTemplate>>,
+    { id: string; data: BodyType<UpdateTemplateBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateTemplate(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTemplate>>
+>;
+export type UpdateTemplateMutationBody = BodyType<UpdateTemplateBody>;
+export type UpdateTemplateMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a template
+ */
+export const useUpdateTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTemplate>>,
+    TError,
+    { id: string; data: BodyType<UpdateTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTemplate>>,
+  TError,
+  { id: string; data: BodyType<UpdateTemplateBody> },
+  TContext
+> => {
+  return useMutation(getUpdateTemplateMutationOptions(options));
+};
+
+/**
+ * @summary Delete a template
+ */
+export const getDeleteTemplateUrl = (id: string) => {
+  return `/api/templates/${id}`;
+};
+
+export const deleteTemplate = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteTemplateUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTemplate>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTemplate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTemplate>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteTemplate(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTemplate>>
+>;
+
+export type DeleteTemplateMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a template
+ */
+export const useDeleteTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTemplate>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTemplate>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteTemplateMutationOptions(options));
+};
+
+/**
+ * @summary Send an email using a saved template (API key auth)
+ */
+export const getSendTemplateUrl = () => {
+  return `/api/emails/send-template`;
+};
+
+export const sendTemplate = async (
+  sendTemplateBody: SendTemplateBody,
+  options?: RequestInit,
+): Promise<SendEmailResponse> => {
+  return customFetch<SendEmailResponse>(getSendTemplateUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendTemplateBody),
+  });
+};
+
+export const getSendTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendTemplate>>,
+    TError,
+    { data: BodyType<SendTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendTemplate>>,
+  TError,
+  { data: BodyType<SendTemplateBody> },
+  TContext
+> => {
+  const mutationKey = ["sendTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendTemplate>>,
+    { data: BodyType<SendTemplateBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendTemplate(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendTemplate>>
+>;
+export type SendTemplateMutationBody = BodyType<SendTemplateBody>;
+export type SendTemplateMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Send an email using a saved template (API key auth)
+ */
+export const useSendTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendTemplate>>,
+    TError,
+    { data: BodyType<SendTemplateBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendTemplate>>,
+  TError,
+  { data: BodyType<SendTemplateBody> },
+  TContext
+> => {
+  return useMutation(getSendTemplateMutationOptions(options));
+};
+
+/**
+ * @summary Send multiple emails in one call (API key auth)
+ */
+export const getBatchSendEmailsUrl = () => {
+  return `/api/emails/batch`;
+};
+
+export const batchSendEmails = async (
+  batchSendBody: BatchSendBody,
+  options?: RequestInit,
+): Promise<BatchSendResponse> => {
+  return customFetch<BatchSendResponse>(getBatchSendEmailsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(batchSendBody),
+  });
+};
+
+export const getBatchSendEmailsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof batchSendEmails>>,
+    TError,
+    { data: BodyType<BatchSendBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof batchSendEmails>>,
+  TError,
+  { data: BodyType<BatchSendBody> },
+  TContext
+> => {
+  const mutationKey = ["batchSendEmails"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof batchSendEmails>>,
+    { data: BodyType<BatchSendBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return batchSendEmails(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BatchSendEmailsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof batchSendEmails>>
+>;
+export type BatchSendEmailsMutationBody = BodyType<BatchSendBody>;
+export type BatchSendEmailsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Send multiple emails in one call (API key auth)
+ */
+export const useBatchSendEmails = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof batchSendEmails>>,
+    TError,
+    { data: BodyType<BatchSendBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof batchSendEmails>>,
+  TError,
+  { data: BodyType<BatchSendBody> },
+  TContext
+> => {
+  return useMutation(getBatchSendEmailsMutationOptions(options));
+};
+
+/**
+ * @summary List suppressed email addresses
+ */
+export const getListSuppressionsUrl = () => {
+  return `/api/suppressions`;
+};
+
+export const listSuppressions = async (
+  options?: RequestInit,
+): Promise<Suppression[]> => {
+  return customFetch<Suppression[]>(getListSuppressionsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListSuppressionsQueryKey = () => {
+  return [`/api/suppressions`] as const;
+};
+
+export const getListSuppressionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listSuppressions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listSuppressions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListSuppressionsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listSuppressions>>
+  > = ({ signal }) => listSuppressions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listSuppressions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListSuppressionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSuppressions>>
+>;
+export type ListSuppressionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List suppressed email addresses
+ */
+
+export function useListSuppressions<
+  TData = Awaited<ReturnType<typeof listSuppressions>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listSuppressions>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListSuppressionsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add an email address to the suppression list
+ */
+export const getAddSuppressionUrl = () => {
+  return `/api/suppressions`;
+};
+
+export const addSuppression = async (
+  createSuppressionBody: CreateSuppressionBody,
+  options?: RequestInit,
+): Promise<Suppression> => {
+  return customFetch<Suppression>(getAddSuppressionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSuppressionBody),
+  });
+};
+
+export const getAddSuppressionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addSuppression>>,
+    TError,
+    { data: BodyType<CreateSuppressionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addSuppression>>,
+  TError,
+  { data: BodyType<CreateSuppressionBody> },
+  TContext
+> => {
+  const mutationKey = ["addSuppression"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addSuppression>>,
+    { data: BodyType<CreateSuppressionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addSuppression(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddSuppressionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addSuppression>>
+>;
+export type AddSuppressionMutationBody = BodyType<CreateSuppressionBody>;
+export type AddSuppressionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add an email address to the suppression list
+ */
+export const useAddSuppression = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addSuppression>>,
+    TError,
+    { data: BodyType<CreateSuppressionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addSuppression>>,
+  TError,
+  { data: BodyType<CreateSuppressionBody> },
+  TContext
+> => {
+  return useMutation(getAddSuppressionMutationOptions(options));
+};
+
+/**
+ * @summary Remove an address from the suppression list
+ */
+export const getRemoveSuppressionUrl = (id: string) => {
+  return `/api/suppressions/${id}`;
+};
+
+export const removeSuppression = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getRemoveSuppressionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveSuppressionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeSuppression>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeSuppression>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["removeSuppression"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeSuppression>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return removeSuppression(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveSuppressionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeSuppression>>
+>;
+
+export type RemoveSuppressionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Remove an address from the suppression list
+ */
+export const useRemoveSuppression = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeSuppression>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeSuppression>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getRemoveSuppressionMutationOptions(options));
+};
+
+/**
+ * @summary Check SPF, DKIM, and DMARC records for a domain
+ */
+export const getCheckDnsUrl = (params: CheckDnsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dns-check?${stringifiedParams}`
+    : `/api/dns-check`;
+};
+
+export const checkDns = async (
+  params: CheckDnsParams,
+  options?: RequestInit,
+): Promise<DnsCheckResult> => {
+  return customFetch<DnsCheckResult>(getCheckDnsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getCheckDnsQueryKey = (params?: CheckDnsParams) => {
+  return [`/api/dns-check`, ...(params ? [params] : [])] as const;
+};
+
+export const getCheckDnsQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkDns>>,
+  TError = ErrorType<unknown>,
+>(
+  params: CheckDnsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof checkDns>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getCheckDnsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkDns>>> = ({
+    signal,
+  }) => checkDns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkDns>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CheckDnsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkDns>>
+>;
+export type CheckDnsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Check SPF, DKIM, and DMARC records for a domain
+ */
+
+export function useCheckDns<
+  TData = Awaited<ReturnType<typeof checkDns>>,
+  TError = ErrorType<unknown>,
+>(
+  params: CheckDnsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof checkDns>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCheckDnsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List webhook endpoints
