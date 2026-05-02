@@ -53,10 +53,11 @@ router.post("/templates", requireAuth, async (req, res) => {
 router.get("/templates/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [t] = await db
       .select()
       .from(templatesTable)
-      .where(and(eq(templatesTable.id, req.params.id), eq(templatesTable.userId, userId)))
+      .where(and(eq(templatesTable.id, id), eq(templatesTable.userId, userId)))
       .limit(1);
     if (!t) { res.status(404).json({ error: "Template not found" }); return; }
     res.json({ id: t.id, name: t.name, subject: t.subject, htmlBody: t.htmlBody, textBody: t.textBody, createdAt: t.createdAt, updatedAt: t.updatedAt });
@@ -69,10 +70,11 @@ router.get("/templates/:id", requireAuth, async (req, res) => {
 router.put("/templates/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [existing] = await db
       .select()
       .from(templatesTable)
-      .where(and(eq(templatesTable.id, req.params.id), eq(templatesTable.userId, userId)))
+      .where(and(eq(templatesTable.id, id), eq(templatesTable.userId, userId)))
       .limit(1);
     if (!existing) { res.status(404).json({ error: "Template not found" }); return; }
 
@@ -83,8 +85,8 @@ router.put("/templates/:id", requireAuth, async (req, res) => {
     if (htmlBody !== undefined) updates.htmlBody = htmlBody;
     if (textBody !== undefined) updates.textBody = textBody;
 
-    await db.update(templatesTable).set(updates).where(eq(templatesTable.id, req.params.id));
-    const [updated] = await db.select().from(templatesTable).where(eq(templatesTable.id, req.params.id)).limit(1);
+    await db.update(templatesTable).set(updates).where(eq(templatesTable.id, id));
+    const [updated] = await db.select().from(templatesTable).where(eq(templatesTable.id, id)).limit(1);
     res.json({ id: updated.id, name: updated.name, subject: updated.subject, htmlBody: updated.htmlBody, textBody: updated.textBody, createdAt: updated.createdAt, updatedAt: updated.updatedAt });
   } catch (err) {
     req.log.error(err);
@@ -95,13 +97,14 @@ router.put("/templates/:id", requireAuth, async (req, res) => {
 router.delete("/templates/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [existing] = await db
       .select()
       .from(templatesTable)
-      .where(and(eq(templatesTable.id, req.params.id), eq(templatesTable.userId, userId)))
+      .where(and(eq(templatesTable.id, id), eq(templatesTable.userId, userId)))
       .limit(1);
     if (!existing) { res.status(404).json({ error: "Template not found" }); return; }
-    await db.delete(templatesTable).where(eq(templatesTable.id, req.params.id));
+    await db.delete(templatesTable).where(eq(templatesTable.id, id));
     res.status(204).send();
   } catch (err) {
     req.log.error(err);

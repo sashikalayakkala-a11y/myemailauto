@@ -77,7 +77,7 @@ router.post("/webhooks", requireAuth, async (req, res) => {
 router.delete("/webhooks/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const [existing] = await db
       .select()
@@ -102,7 +102,7 @@ router.delete("/webhooks/:id", requireAuth, async (req, res) => {
 router.get("/webhooks/:id/deliveries", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
-    const { id } = req.params;
+    const id = String(req.params.id);
     const limit = Math.min(Number(req.query.limit) || 20, 100);
 
     const [webhook] = await db

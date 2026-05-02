@@ -123,12 +123,13 @@ router.get("/inbound", requireAuth, async (req, res) => {
 router.get("/inbound/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [email] = await db
       .select()
       .from(inboundEmailsTable)
       .where(
         and(
-          eq(inboundEmailsTable.id, req.params.id),
+          eq(inboundEmailsTable.id, id),
           eq(inboundEmailsTable.userId, userId),
         ),
       )
@@ -144,7 +145,7 @@ router.get("/inbound/:id", requireAuth, async (req, res) => {
       await db
         .update(inboundEmailsTable)
         .set({ isRead: true })
-        .where(eq(inboundEmailsTable.id, email.id));
+        .where(eq(inboundEmailsTable.id, id));
     }
 
     res.json({
@@ -168,6 +169,7 @@ router.get("/inbound/:id", requireAuth, async (req, res) => {
 router.patch("/inbound/:id/read", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const isRead = req.body.isRead !== false;
 
     const [existing] = await db
@@ -175,7 +177,7 @@ router.patch("/inbound/:id/read", requireAuth, async (req, res) => {
       .from(inboundEmailsTable)
       .where(
         and(
-          eq(inboundEmailsTable.id, req.params.id),
+          eq(inboundEmailsTable.id, id),
           eq(inboundEmailsTable.userId, userId),
         ),
       )
@@ -189,9 +191,9 @@ router.patch("/inbound/:id/read", requireAuth, async (req, res) => {
     await db
       .update(inboundEmailsTable)
       .set({ isRead })
-      .where(eq(inboundEmailsTable.id, req.params.id));
+      .where(eq(inboundEmailsTable.id, id));
 
-    res.json({ id: req.params.id, isRead });
+    res.json({ id, isRead });
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Failed to update read status" });
@@ -202,12 +204,13 @@ router.patch("/inbound/:id/read", requireAuth, async (req, res) => {
 router.delete("/inbound/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [existing] = await db
       .select()
       .from(inboundEmailsTable)
       .where(
         and(
-          eq(inboundEmailsTable.id, req.params.id),
+          eq(inboundEmailsTable.id, id),
           eq(inboundEmailsTable.userId, userId),
         ),
       )
@@ -220,7 +223,7 @@ router.delete("/inbound/:id", requireAuth, async (req, res) => {
 
     await db
       .delete(inboundEmailsTable)
-      .where(eq(inboundEmailsTable.id, req.params.id));
+      .where(eq(inboundEmailsTable.id, id));
 
     res.status(204).send();
   } catch (err) {

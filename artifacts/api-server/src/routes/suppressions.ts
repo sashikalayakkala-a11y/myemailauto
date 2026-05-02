@@ -48,13 +48,14 @@ router.post("/suppressions", requireAuth, async (req, res) => {
 router.delete("/suppressions/:id", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
+    const id = String(req.params.id);
     const [existing] = await db
       .select()
       .from(suppressionsTable)
-      .where(and(eq(suppressionsTable.id, req.params.id), eq(suppressionsTable.userId, userId)))
+      .where(and(eq(suppressionsTable.id, id), eq(suppressionsTable.userId, userId)))
       .limit(1);
     if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-    await db.delete(suppressionsTable).where(eq(suppressionsTable.id, req.params.id));
+    await db.delete(suppressionsTable).where(eq(suppressionsTable.id, id));
     res.status(204).send();
   } catch (err) {
     req.log.error(err);
