@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Mail, ClipboardList, Key, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Mail, ClipboardList, Key, Settings, LogOut, Webhook } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ const navigation = [
   { name: "Forms", href: "/forms", icon: ClipboardList },
   { name: "API Keys", href: "/api-keys", icon: Key },
   { name: "SMTP Config", href: "/smtp", icon: Settings },
+  { name: "Webhooks", href: "/webhooks", icon: Webhook },
 ];
 
 export function Sidebar() {

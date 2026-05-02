@@ -250,6 +250,59 @@ export const TestSmtpConfigResponse = zod.object({
 });
 
 /**
+ * @summary List webhook endpoints
+ */
+export const ListWebhooksResponseItem = zod.object({
+  id: zod.string(),
+  url: zod.string(),
+  events: zod.array(zod.enum(["email.sent", "email.failed"])),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListWebhooksResponse = zod.array(ListWebhooksResponseItem);
+
+/**
+ * @summary Create a webhook endpoint
+ */
+export const CreateWebhookBody = zod.object({
+  url: zod.string(),
+  events: zod.array(zod.enum(["email.sent", "email.failed"])),
+});
+
+/**
+ * @summary Delete a webhook endpoint
+ */
+export const DeleteWebhookParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary List recent deliveries for a webhook
+ */
+export const ListWebhookDeliveriesParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const listWebhookDeliveriesQueryLimitDefault = 20;
+
+export const ListWebhookDeliveriesQueryParams = zod.object({
+  limit: zod.coerce.number().default(listWebhookDeliveriesQueryLimitDefault),
+});
+
+export const ListWebhookDeliveriesResponseItem = zod.object({
+  id: zod.string(),
+  webhookId: zod.string(),
+  event: zod.string(),
+  status: zod.enum(["success", "failed"]),
+  responseCode: zod.number().nullish(),
+  responseBody: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListWebhookDeliveriesResponse = zod.array(
+  ListWebhookDeliveriesResponseItem,
+);
+
+/**
  * @summary Get aggregate stats for the current user
  */
 export const GetDashboardStatsResponse = zod.object({

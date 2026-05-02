@@ -181,6 +181,62 @@ export interface VolumeDataPoint {
   failed: number;
 }
 
+export type WebhookEventsItem =
+  (typeof WebhookEventsItem)[keyof typeof WebhookEventsItem];
+
+export const WebhookEventsItem = {
+  emailsent: "email.sent",
+  emailfailed: "email.failed",
+} as const;
+
+export interface Webhook {
+  id: string;
+  url: string;
+  events: WebhookEventsItem[];
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface WebhookCreated {
+  id: string;
+  url: string;
+  events: string[];
+  secret: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export type CreateWebhookBodyEventsItem =
+  (typeof CreateWebhookBodyEventsItem)[keyof typeof CreateWebhookBodyEventsItem];
+
+export const CreateWebhookBodyEventsItem = {
+  emailsent: "email.sent",
+  emailfailed: "email.failed",
+} as const;
+
+export interface CreateWebhookBody {
+  url: string;
+  events: CreateWebhookBodyEventsItem[];
+}
+
+export type WebhookDeliveryStatus =
+  (typeof WebhookDeliveryStatus)[keyof typeof WebhookDeliveryStatus];
+
+export const WebhookDeliveryStatus = {
+  success: "success",
+  failed: "failed",
+} as const;
+
+export interface WebhookDelivery {
+  id: string;
+  webhookId: string;
+  event: string;
+  status: WebhookDeliveryStatus;
+  responseCode?: number | null;
+  responseBody?: string | null;
+  createdAt: string;
+}
+
 export type ListEmailsParams = {
   page?: number;
   limit?: number;
@@ -204,6 +260,10 @@ export type ListFormSubmissionsParams = {
 export type SubmitFormBodyOne = { [key: string]: unknown };
 
 export type SubmitFormBodyTwo = { [key: string]: unknown };
+
+export type ListWebhookDeliveriesParams = {
+  limit?: number;
+};
 
 export type GetRecentActivityParams = {
   limit?: number;

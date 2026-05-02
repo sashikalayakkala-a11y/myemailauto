@@ -6,6 +6,7 @@ import { apiKeysTable, emailsTable } from "@workspace/db";
 import { eq, and, desc, count } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
 import { sendMail } from "../lib/mailer";
+import { triggerWebhooks } from "../lib/webhooks";
 import {
   ListEmailsQueryParams,
   SendEmailBody,
@@ -126,12 +127,27 @@ router.post("/emails", async (req, res) => {
         .update(emailsTable)
         .set({ status: "sent", sentAt: new Date() })
         .where(eq(emailsTable.id, emailId));
+      triggerWebhooks(apiKey.userId, "email.sent", {
+        id: emailId,
+        to,
+        from,
+        subject,
+        status: "sent",
+      }).catch(() => {});
       res.json({ id: emailId, status: "sent", message: "Email sent successfully" });
     } catch (sendErr: any) {
       await db
         .update(emailsTable)
         .set({ status: "failed", errorMessage: sendErr?.message ?? "Send failed" })
         .where(eq(emailsTable.id, emailId));
+      triggerWebhooks(apiKey.userId, "email.failed", {
+        id: emailId,
+        to,
+        from,
+        subject,
+        status: "failed",
+        error: sendErr?.message ?? "Send failed",
+      }).catch(() => {});
       res.status(422).json({ id: emailId, status: "failed", message: sendErr?.message ?? "Send failed" });
     }
   } catch (err) {

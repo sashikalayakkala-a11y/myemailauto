@@ -20,6 +20,8 @@ tags:
     description: Dashboard stats and analytics
   - name: smtp
     description: SMTP configuration
+  - name: webhooks
+    description: Webhook endpoint management
 paths:
   /healthz:
     get:
@@ -340,6 +342,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TestSmtpResponse"
+
+  # ---------- WEBHOOKS ----------
+  /webhooks:
+    get:
+      operationId: listWebhooks
+      tags: [webhooks]
+      summary: List webhook endpoints
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: List of webhooks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Webhook"
+    post:
+      operationId: createWebhook
+      tags: [webhooks]
+      summary: Create a webhook endpoint
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebhookBody"
+      responses:
+        "201":
+          description: Created webhook (secret shown only once)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookCreated"
+
+  /webhooks/{id}:
+    delete:
+      operationId: deleteWebhook
+      tags: [webhooks]
+      summary: Delete a webhook endpoint
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /webhooks/{id}/deliveries:
+    get:
+      operationId: listWebhookDeliveries
+      tags: [webhooks]
+      summary: List recent deliveries for a webhook
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of deliveries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WebhookDelivery"
 
   # ---------- DASHBOARD ----------
   /dashboard/stats:
@@ -701,3 +781,78 @@ components:
         failed:
           type: integer
       required: [date, sent, failed]
+
+    Webhook:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+            enum: [email.sent, email.failed]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, url, events, isActive, createdAt]
+
+    WebhookCreated:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+        secret:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, url, events, secret, isActive, createdAt]
+
+    CreateWebhookBody:
+      type: object
+      properties:
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+            enum: [email.sent, email.failed]
+      required: [url, events]
+
+    WebhookDelivery:
+      type: object
+      properties:
+        id:
+          type: string
+        webhookId:
+          type: string
+        event:
+          type: string
+        status:
+          type: string
+          enum: [success, failed]
+        responseCode:
+          type: integer
+          nullable: true
+        responseBody:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, webhookId, event, status, createdAt]
+
