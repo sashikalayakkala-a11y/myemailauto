@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "cw-WBkklRTSiPW8aS_9dH"
+uri = "file://setupinstructions.md"
+type = "text"
+title = "MailSend Setup Instructions"
