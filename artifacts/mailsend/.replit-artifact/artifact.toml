@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MailSend"
+version = "1.0.0"
+id = "artifacts/mailsend"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23197
+
+[services.development]
+run = "pnpm --filter @workspace/mailsend run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mailsend", "run", "build" ]
+publicDir = "artifacts/mailsend/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23197"
+BASE_PATH = "/"

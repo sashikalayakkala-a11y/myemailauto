@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MailSend API - Email sending platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: api-keys
+    description: API key management
+  - name: emails
+    description: Email sending and logs
+  - name: forms
+    description: Form endpoint management
+  - name: dashboard
+    description: Dashboard stats and analytics
+  - name: smtp
+    description: SMTP configuration
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +33,671 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ---------- API KEYS ----------
+  /api-keys:
+    get:
+      operationId: listApiKeys
+      tags: [api-keys]
+      summary: List API keys for current user
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: List of API keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKey"
+    post:
+      operationId: createApiKey
+      tags: [api-keys]
+      summary: Create a new API key
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApiKeyBody"
+      responses:
+        "201":
+          description: Created API key (full key shown only once)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyCreated"
+
+  /api-keys/{id}:
+    delete:
+      operationId: deleteApiKey
+      tags: [api-keys]
+      summary: Revoke an API key
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Revoked
+
+  # ---------- EMAILS ----------
+  /emails:
+    get:
+      operationId: listEmails
+      tags: [emails]
+      summary: List sent emails for current user
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [sent, failed, queued]
+      responses:
+        "200":
+          description: List of emails
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailListResponse"
+    post:
+      operationId: sendEmail
+      tags: [emails]
+      summary: Send an email (API key auth)
+      parameters:
+        - name: x-api-key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendEmailBody"
+      responses:
+        "200":
+          description: Email queued/sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendEmailResponse"
+
+  /emails/{id}:
+    get:
+      operationId: getEmail
+      tags: [emails]
+      summary: Get email details
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Email details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+
+  # ---------- FORMS ----------
+  /forms:
+    get:
+      operationId: listForms
+      tags: [forms]
+      summary: List form endpoints
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: Form endpoints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FormEndpoint"
+    post:
+      operationId: createForm
+      tags: [forms]
+      summary: Create a form endpoint
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFormBody"
+      responses:
+        "201":
+          description: Created form endpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormEndpoint"
+
+  /forms/{id}:
+    get:
+      operationId: getForm
+      tags: [forms]
+      summary: Get a form endpoint
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Form endpoint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormEndpoint"
+    delete:
+      operationId: deleteForm
+      tags: [forms]
+      summary: Delete a form endpoint
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /forms/{id}/submissions:
+    get:
+      operationId: listFormSubmissions
+      tags: [forms]
+      summary: List submissions for a form endpoint
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of submissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormSubmissionListResponse"
+
+  /f/{token}:
+    post:
+      operationId: submitForm
+      tags: [forms]
+      summary: Submit a form (public endpoint for HTML forms)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Submission received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitFormResponse"
+
+  # ---------- SMTP CONFIG ----------
+  /smtp:
+    get:
+      operationId: getSmtpConfig
+      tags: [smtp]
+      summary: Get SMTP configuration (masked)
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: SMTP config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmtpConfig"
+    put:
+      operationId: upsertSmtpConfig
+      tags: [smtp]
+      summary: Save SMTP configuration
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSmtpConfigBody"
+      responses:
+        "200":
+          description: Saved config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmtpConfig"
+
+  /smtp/test:
+    post:
+      operationId: testSmtpConfig
+      tags: [smtp]
+      summary: Send a test email using current SMTP config
+      security: [{ clerkAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSmtpBody"
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSmtpResponse"
+
+  # ---------- DASHBOARD ----------
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get aggregate stats for the current user
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent email sends and form submissions
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/volume:
+    get:
+      operationId: getEmailVolume
+      tags: [dashboard]
+      summary: Email send volume by day (last 30 days)
+      security: [{ clerkAuth: [] }]
+      responses:
+        "200":
+          description: Volume data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VolumeDataPoint"
+
 components:
+  securitySchemes:
+    clerkAuth:
+      type: http
+      scheme: bearer
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ApiKey:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+          nullable: true
+        isActive:
+          type: boolean
+      required: [id, name, prefix, createdAt, isActive]
+
+    ApiKeyCreated:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        key:
+          type: string
+        prefix:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, key, prefix, createdAt]
+
+    CreateApiKeyBody:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [name]
+
+    Email:
+      type: object
+      properties:
+        id:
+          type: string
+        to:
+          type: string
+        from:
+          type: string
+        subject:
+          type: string
+        status:
+          type: string
+          enum: [sent, failed, queued]
+        errorMessage:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, to, from, subject, status, createdAt]
+
+    EmailListResponse:
+      type: object
+      properties:
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/Email"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [emails, total, page, limit]
+
+    SendEmailBody:
+      type: object
+      properties:
+        to:
+          type: string
+        from:
+          type: string
+        subject:
+          type: string
+        html:
+          type: string
+        text:
+          type: string
+        replyTo:
+          type: string
+      required: [to, from, subject]
+
+    SendEmailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [sent, queued, failed]
+        message:
+          type: string
+      required: [id, status, message]
+
+    FormEndpoint:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        token:
+          type: string
+        forwardTo:
+          type: string
+        submissionCount:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, token, forwardTo, submissionCount, isActive, createdAt]
+
+    CreateFormBody:
+      type: object
+      properties:
+        name:
+          type: string
+        forwardTo:
+          type: string
+      required: [name, forwardTo]
+
+    FormSubmission:
+      type: object
+      properties:
+        id:
+          type: string
+        formId:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        submittedAt:
+          type: string
+          format: date-time
+        emailSentTo:
+          type: string
+      required: [id, formId, data, submittedAt, emailSentTo]
+
+    FormSubmissionListResponse:
+      type: object
+      properties:
+        submissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/FormSubmission"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [submissions, total, page, limit]
+
+    SubmitFormResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+
+    SmtpConfig:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        fromName:
+          type: string
+        fromEmail:
+          type: string
+        secure:
+          type: boolean
+        isConfigured:
+          type: boolean
+      required: [host, port, username, fromName, fromEmail, secure, isConfigured]
+
+    UpsertSmtpConfigBody:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        password:
+          type: string
+        fromName:
+          type: string
+        fromEmail:
+          type: string
+        secure:
+          type: boolean
+      required: [host, port, username, password, fromName, fromEmail, secure]
+
+    TestSmtpBody:
+      type: object
+      properties:
+        sendTo:
+          type: string
+      required: [sendTo]
+
+    TestSmtpResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalEmailsSent:
+          type: integer
+        emailsSentToday:
+          type: integer
+        emailsFailed:
+          type: integer
+        totalForms:
+          type: integer
+        totalFormSubmissions:
+          type: integer
+        totalApiKeys:
+          type: integer
+        smtpConfigured:
+          type: boolean
+      required:
+        [
+          totalEmailsSent,
+          emailsSentToday,
+          emailsFailed,
+          totalForms,
+          totalFormSubmissions,
+          totalApiKeys,
+          smtpConfigured,
+        ]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [email_sent, email_failed, form_submission]
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties: true
+      required: [id, type, description, createdAt]
+
+    VolumeDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        sent:
+          type: integer
+        failed:
+          type: integer
+      required: [date, sent, failed]
