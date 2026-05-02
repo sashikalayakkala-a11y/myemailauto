@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { apiKeysTable, emailsTable, formsTable, formSubmissionsTable, smtpConfigsTable } from "@workspace/db";
-import { eq, gte, count, and, sql } from "drizzle-orm";
+import { eq, gte, count, and, sql, sum } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
 import { GetRecentActivityQueryParams } from "@workspace/api-zod";
 
@@ -21,6 +21,7 @@ router.get("/dashboard/stats", requireAuth, async (req, res) => {
       totalForms,
       totalKeys,
       smtpConfig,
+      openClickAgg,
     ] = await Promise.all([
       db.select({ cnt: count() }).from(emailsTable).where(eq(emailsTable.userId, userId)),
       db.select({ cnt: count() }).from(emailsTable).where(and(eq(emailsTable.userId, userId), gte(emailsTable.createdAt, today))),
@@ -28,14 +29,24 @@ router.get("/dashboard/stats", requireAuth, async (req, res) => {
       db.select({ cnt: count() }).from(formsTable).where(eq(formsTable.userId, userId)),
       db.select({ cnt: count() }).from(apiKeysTable).where(and(eq(apiKeysTable.userId, userId), eq(apiKeysTable.isActive, true))),
       db.select({ id: smtpConfigsTable.id }).from(smtpConfigsTable).where(eq(smtpConfigsTable.userId, userId)).limit(1),
+      db.select({
+        totalOpens: sum(emailsTable.openCount),
+        totalClicks: sum(emailsTable.clickCount),
+        sentCount: count(),
+      }).from(emailsTable).where(and(eq(emailsTable.userId, userId), eq(emailsTable.status, "sent"))),
     ]);
 
-    // Count form submissions via raw SQL for simplicity
     const submissionsResult = await db.execute(sql`
       SELECT COUNT(*) as cnt FROM form_submissions
       WHERE form_id IN (SELECT id FROM forms WHERE user_id = ${userId})
     `);
     const totalSubmissions = Number((submissionsResult.rows[0] as any)?.cnt ?? 0);
+
+    const totalSent = Number(openClickAgg[0]?.sentCount ?? 0);
+    const totalOpens = Number(openClickAgg[0]?.totalOpens ?? 0);
+    const totalClicks = Number(openClickAgg[0]?.totalClicks ?? 0);
+    const openRate = totalSent > 0 ? Math.round((totalOpens / totalSent) * 1000) / 10 : 0;
+    const clickRate = totalSent > 0 ? Math.round((totalClicks / totalSent) * 1000) / 10 : 0;
 
     res.json({
       totalEmailsSent: Number(totalEmails[0]?.cnt ?? 0),
@@ -45,6 +56,10 @@ router.get("/dashboard/stats", requireAuth, async (req, res) => {
       totalFormSubmissions: totalSubmissions,
       totalApiKeys: Number(totalKeys[0]?.cnt ?? 0),
       smtpConfigured: smtpConfig.length > 0,
+      totalOpens,
+      totalClicks,
+      openRate,
+      clickRate,
     });
   } catch (err) {
     req.log.error(err);
@@ -81,7 +96,7 @@ router.get("/dashboard/activity", requireAuth, async (req, res) => {
   }
 });
 
-// Email volume (last 30 days)
+// Email volume (last 30 days) — includes opens and clicks
 router.get("/dashboard/volume", requireAuth, async (req, res) => {
   try {
     const userId = (req as any).userId;
@@ -90,7 +105,9 @@ router.get("/dashboard/volume", requireAuth, async (req, res) => {
       SELECT
         DATE(created_at) as date,
         COUNT(*) FILTER (WHERE status = 'sent') as sent,
-        COUNT(*) FILTER (WHERE status = 'failed') as failed
+        COUNT(*) FILTER (WHERE status = 'failed') as failed,
+        COALESCE(SUM(open_count), 0) as opens,
+        COALESCE(SUM(click_count), 0) as clicks
       FROM emails
       WHERE user_id = ${userId}
         AND created_at >= NOW() - INTERVAL '30 days'
@@ -102,6 +119,8 @@ router.get("/dashboard/volume", requireAuth, async (req, res) => {
       date: String(r.date),
       sent: Number(r.sent),
       failed: Number(r.failed),
+      opens: Number(r.opens),
+      clicks: Number(r.clicks),
     }));
 
     res.json(data);

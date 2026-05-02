@@ -157,6 +157,10 @@ export interface DashboardStats {
   totalFormSubmissions: number;
   totalApiKeys: number;
   smtpConfigured: boolean;
+  totalOpens: number;
+  totalClicks: number;
+  openRate: number;
+  clickRate: number;
 }
 
 export type ActivityItemType =
@@ -182,6 +186,8 @@ export interface VolumeDataPoint {
   date: string;
   sent: number;
   failed: number;
+  opens: number;
+  clicks: number;
 }
 
 export type WebhookEventsItem =

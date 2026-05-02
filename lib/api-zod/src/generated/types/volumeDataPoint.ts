@@ -10,4 +10,6 @@ export interface VolumeDataPoint {
   date: string;
   sent: number;
   failed: number;
+  opens: number;
+  clicks: number;
 }

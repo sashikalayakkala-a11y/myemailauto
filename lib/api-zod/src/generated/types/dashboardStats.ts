@@ -14,4 +14,8 @@ export interface DashboardStats {
   totalFormSubmissions: number;
   totalApiKeys: number;
   smtpConfigured: boolean;
+  totalOpens: number;
+  totalClicks: number;
+  openRate: number;
+  clickRate: number;
 }

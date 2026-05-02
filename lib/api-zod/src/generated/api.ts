@@ -598,6 +598,10 @@ export const GetDashboardStatsResponse = zod.object({
   totalFormSubmissions: zod.number(),
   totalApiKeys: zod.number(),
   smtpConfigured: zod.boolean(),
+  totalOpens: zod.number(),
+  totalClicks: zod.number(),
+  openRate: zod.number(),
+  clickRate: zod.number(),
 });
 
 /**
@@ -627,5 +631,7 @@ export const GetEmailVolumeResponseItem = zod.object({
   date: zod.string(),
   sent: zod.number(),
   failed: zod.number(),
+  opens: zod.number(),
+  clicks: zod.number(),
 });
 export const GetEmailVolumeResponse = zod.array(GetEmailVolumeResponseItem);

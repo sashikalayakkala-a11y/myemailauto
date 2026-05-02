@@ -1106,6 +1106,16 @@ components:
           type: integer
         smtpConfigured:
           type: boolean
+        totalOpens:
+          type: integer
+        totalClicks:
+          type: integer
+        openRate:
+          type: number
+          format: float
+        clickRate:
+          type: number
+          format: float
       required:
         [
           totalEmailsSent,
@@ -1115,6 +1125,10 @@ components:
           totalFormSubmissions,
           totalApiKeys,
           smtpConfigured,
+          totalOpens,
+          totalClicks,
+          openRate,
+          clickRate,
         ]
 
     ActivityItem:
@@ -1144,7 +1158,11 @@ components:
           type: integer
         failed:
           type: integer
-      required: [date, sent, failed]
+        opens:
+          type: integer
+        clicks:
+          type: integer
+      required: [date, sent, failed, opens, clicks]
 
     Webhook:
       type: object
