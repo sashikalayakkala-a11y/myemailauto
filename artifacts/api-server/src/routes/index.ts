@@ -10,6 +10,7 @@ import trackingRouter from "./tracking";
 import templatesRouter from "./templates";
 import suppressionsRouter from "./suppressions";
 import dnsCheckRouter from "./dnsCheck";
+import inboundRouter from "./inbound";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(trackingRouter);
 router.use(templatesRouter);
 router.use(suppressionsRouter);
 router.use(dnsCheckRouter);
+router.use(inboundRouter);
 
 export default router;

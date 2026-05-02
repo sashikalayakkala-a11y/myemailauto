@@ -26,6 +26,8 @@ tags:
     description: Email template management
   - name: suppressions
     description: Email suppression list
+  - name: inbound
+    description: Inbound email receiving
   - name: dns
     description: DNS health checks
 paths:
@@ -544,6 +546,132 @@ paths:
       responses:
         "204":
           description: Removed
+
+  # ---------- INBOUND EMAILS ----------
+  /inbound:
+    post:
+      operationId: receiveInboundEmail
+      tags: [inbound]
+      summary: Receive an inbound email via webhook (API key auth)
+      parameters:
+        - name: x-api-key
+          in: header
+          schema:
+            type: string
+        - name: apiKey
+          in: query
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InboundEmailPayload"
+      responses:
+        "200":
+          description: Email stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                required: [id, status]
+    get:
+      operationId: listInboundEmails
+      tags: [inbound]
+      summary: List received emails
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Inbound email list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboundEmailList"
+
+  /inbound/{id}:
+    get:
+      operationId: getInboundEmail
+      tags: [inbound]
+      summary: Get a received email by ID (auto-marks as read)
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Inbound email detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboundEmailDetail"
+    delete:
+      operationId: deleteInboundEmail
+      tags: [inbound]
+      summary: Delete a received email
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /inbound/{id}/read:
+    patch:
+      operationId: markInboundEmailRead
+      tags: [inbound]
+      summary: Mark a received email as read or unread
+      security: [{ clerkAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isRead:
+                  type: boolean
+              required: [isRead]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  isRead:
+                    type: boolean
+                required: [id, isRead]
 
   # ---------- DNS CHECK ----------
   /dns-check:
@@ -1179,6 +1307,85 @@ components:
           type: string
           enum: [bounced, complained, unsubscribed, manual]
       required: [email]
+
+    InboundEmailPayload:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        subject:
+          type: string
+        html:
+          type: string
+        text:
+          type: string
+        headers:
+          type: string
+
+    InboundEmailSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        fromAddress:
+          type: string
+        toAddress:
+          type: string
+        subject:
+          type: string
+        textBody:
+          type: string
+          nullable: true
+        isRead:
+          type: boolean
+        receivedAt:
+          type: string
+          format: date-time
+      required: [id, fromAddress, toAddress, subject, isRead, receivedAt]
+
+    InboundEmailDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        fromAddress:
+          type: string
+        toAddress:
+          type: string
+        subject:
+          type: string
+        htmlBody:
+          type: string
+          nullable: true
+        textBody:
+          type: string
+          nullable: true
+        rawHeaders:
+          type: string
+          nullable: true
+        isRead:
+          type: boolean
+        receivedAt:
+          type: string
+          format: date-time
+      required: [id, fromAddress, toAddress, subject, isRead, receivedAt]
+
+    InboundEmailList:
+      type: object
+      properties:
+        emails:
+          type: array
+          items:
+            $ref: "#/components/schemas/InboundEmailSummary"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [emails, total, page, limit]
 
     DnsRecord:
       type: object

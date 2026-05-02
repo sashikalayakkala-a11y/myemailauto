@@ -21,6 +21,7 @@ import { Webhooks } from "@/pages/webhooks";
 import { Templates } from "@/pages/templates";
 import { Suppressions } from "@/pages/suppressions";
 import { DnsChecker } from "@/pages/dns-checker";
+import { InboxPage } from "@/pages/inbox";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -181,6 +182,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/templates"><ProtectedRoute component={Templates} /></Route>
             <Route path="/suppressions"><ProtectedRoute component={Suppressions} /></Route>
             <Route path="/dns-checker"><ProtectedRoute component={DnsChecker} /></Route>
+            <Route path="/inbox"><ProtectedRoute component={InboxPage} /></Route>
             <Route component={NotFound} />
           </Switch>
           <Toaster />

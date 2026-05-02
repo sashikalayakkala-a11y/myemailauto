@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Mail, ClipboardList, Key, Settings, LogOut, Webhook, FileText, ShieldOff, Search } from "lucide-react";
+import { LayoutDashboard, Mail, Inbox, ClipboardList, Key, Settings, LogOut, Webhook, FileText, ShieldOff, Search } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Emails", href: "/emails", icon: Mail },
+  { name: "Inbox", href: "/inbox", icon: Inbox },
   { name: "Templates", href: "/templates", icon: FileText },
   { name: "Forms", href: "/forms", icon: ClipboardList },
   { name: "Suppressions", href: "/suppressions", icon: ShieldOff },

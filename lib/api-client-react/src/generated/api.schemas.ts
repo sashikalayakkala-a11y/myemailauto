@@ -299,6 +299,44 @@ export interface CreateSuppressionBody {
   reason?: CreateSuppressionBodyReason;
 }
 
+export interface InboundEmailPayload {
+  from?: string;
+  to?: string;
+  subject?: string;
+  html?: string;
+  text?: string;
+  headers?: string;
+}
+
+export interface InboundEmailSummary {
+  id: string;
+  fromAddress: string;
+  toAddress: string;
+  subject: string;
+  textBody?: string | null;
+  isRead: boolean;
+  receivedAt: string;
+}
+
+export interface InboundEmailDetail {
+  id: string;
+  fromAddress: string;
+  toAddress: string;
+  subject: string;
+  htmlBody?: string | null;
+  textBody?: string | null;
+  rawHeaders?: string | null;
+  isRead: boolean;
+  receivedAt: string;
+}
+
+export interface InboundEmailList {
+  emails: InboundEmailSummary[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface DnsRecord {
   valid: boolean;
   record?: string | null;
@@ -354,6 +392,29 @@ export type ListFormSubmissionsParams = {
 export type SubmitFormBodyOne = { [key: string]: unknown };
 
 export type SubmitFormBodyTwo = { [key: string]: unknown };
+
+export type ReceiveInboundEmailParams = {
+  apiKey?: string;
+};
+
+export type ReceiveInboundEmail200 = {
+  id: string;
+  status: string;
+};
+
+export type ListInboundEmailsParams = {
+  page?: number;
+  limit?: number;
+};
+
+export type MarkInboundEmailReadBody = {
+  isRead: boolean;
+};
+
+export type MarkInboundEmailRead200 = {
+  id: string;
+  isRead: boolean;
+};
 
 export type CheckDnsParams = {
   domain: string;

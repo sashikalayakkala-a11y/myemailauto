@@ -37,9 +37,17 @@ import type {
   FormSubmissionListResponse,
   GetRecentActivityParams,
   HealthStatus,
+  InboundEmailDetail,
+  InboundEmailList,
+  InboundEmailPayload,
   ListEmailsParams,
   ListFormSubmissionsParams,
+  ListInboundEmailsParams,
   ListWebhookDeliveriesParams,
+  MarkInboundEmailRead200,
+  MarkInboundEmailReadBody,
+  ReceiveInboundEmail200,
+  ReceiveInboundEmailParams,
   SendEmailBody,
   SendEmailResponse,
   SendTemplateBody,
@@ -2246,6 +2254,466 @@ export const useRemoveSuppression = <
   TContext
 > => {
   return useMutation(getRemoveSuppressionMutationOptions(options));
+};
+
+/**
+ * @summary Receive an inbound email via webhook (API key auth)
+ */
+export const getReceiveInboundEmailUrl = (
+  params?: ReceiveInboundEmailParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inbound?${stringifiedParams}`
+    : `/api/inbound`;
+};
+
+export const receiveInboundEmail = async (
+  inboundEmailPayload: InboundEmailPayload,
+  params?: ReceiveInboundEmailParams,
+  options?: RequestInit,
+): Promise<ReceiveInboundEmail200> => {
+  return customFetch<ReceiveInboundEmail200>(
+    getReceiveInboundEmailUrl(params),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(inboundEmailPayload),
+    },
+  );
+};
+
+export const getReceiveInboundEmailMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof receiveInboundEmail>>,
+    TError,
+    { data: BodyType<InboundEmailPayload>; params?: ReceiveInboundEmailParams },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof receiveInboundEmail>>,
+  TError,
+  { data: BodyType<InboundEmailPayload>; params?: ReceiveInboundEmailParams },
+  TContext
+> => {
+  const mutationKey = ["receiveInboundEmail"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof receiveInboundEmail>>,
+    { data: BodyType<InboundEmailPayload>; params?: ReceiveInboundEmailParams }
+  > = (props) => {
+    const { data, params } = props ?? {};
+
+    return receiveInboundEmail(data, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReceiveInboundEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof receiveInboundEmail>>
+>;
+export type ReceiveInboundEmailMutationBody = BodyType<InboundEmailPayload>;
+export type ReceiveInboundEmailMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Receive an inbound email via webhook (API key auth)
+ */
+export const useReceiveInboundEmail = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof receiveInboundEmail>>,
+    TError,
+    { data: BodyType<InboundEmailPayload>; params?: ReceiveInboundEmailParams },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof receiveInboundEmail>>,
+  TError,
+  { data: BodyType<InboundEmailPayload>; params?: ReceiveInboundEmailParams },
+  TContext
+> => {
+  return useMutation(getReceiveInboundEmailMutationOptions(options));
+};
+
+/**
+ * @summary List received emails
+ */
+export const getListInboundEmailsUrl = (params?: ListInboundEmailsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/inbound?${stringifiedParams}`
+    : `/api/inbound`;
+};
+
+export const listInboundEmails = async (
+  params?: ListInboundEmailsParams,
+  options?: RequestInit,
+): Promise<InboundEmailList> => {
+  return customFetch<InboundEmailList>(getListInboundEmailsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListInboundEmailsQueryKey = (
+  params?: ListInboundEmailsParams,
+) => {
+  return [`/api/inbound`, ...(params ? [params] : [])] as const;
+};
+
+export const getListInboundEmailsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listInboundEmails>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListInboundEmailsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listInboundEmails>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListInboundEmailsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listInboundEmails>>
+  > = ({ signal }) => listInboundEmails(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listInboundEmails>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListInboundEmailsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listInboundEmails>>
+>;
+export type ListInboundEmailsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List received emails
+ */
+
+export function useListInboundEmails<
+  TData = Awaited<ReturnType<typeof listInboundEmails>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListInboundEmailsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listInboundEmails>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListInboundEmailsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a received email by ID (auto-marks as read)
+ */
+export const getGetInboundEmailUrl = (id: string) => {
+  return `/api/inbound/${id}`;
+};
+
+export const getInboundEmail = async (
+  id: string,
+  options?: RequestInit,
+): Promise<InboundEmailDetail> => {
+  return customFetch<InboundEmailDetail>(getGetInboundEmailUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetInboundEmailQueryKey = (id: string) => {
+  return [`/api/inbound/${id}`] as const;
+};
+
+export const getGetInboundEmailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInboundEmail>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getInboundEmail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetInboundEmailQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getInboundEmail>>> = ({
+    signal,
+  }) => getInboundEmail(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInboundEmail>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetInboundEmailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInboundEmail>>
+>;
+export type GetInboundEmailQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a received email by ID (auto-marks as read)
+ */
+
+export function useGetInboundEmail<
+  TData = Awaited<ReturnType<typeof getInboundEmail>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getInboundEmail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetInboundEmailQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a received email
+ */
+export const getDeleteInboundEmailUrl = (id: string) => {
+  return `/api/inbound/${id}`;
+};
+
+export const deleteInboundEmail = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteInboundEmailUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteInboundEmailMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteInboundEmail>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteInboundEmail>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteInboundEmail"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteInboundEmail>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteInboundEmail(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteInboundEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteInboundEmail>>
+>;
+
+export type DeleteInboundEmailMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a received email
+ */
+export const useDeleteInboundEmail = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteInboundEmail>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteInboundEmail>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteInboundEmailMutationOptions(options));
+};
+
+/**
+ * @summary Mark a received email as read or unread
+ */
+export const getMarkInboundEmailReadUrl = (id: string) => {
+  return `/api/inbound/${id}/read`;
+};
+
+export const markInboundEmailRead = async (
+  id: string,
+  markInboundEmailReadBody: MarkInboundEmailReadBody,
+  options?: RequestInit,
+): Promise<MarkInboundEmailRead200> => {
+  return customFetch<MarkInboundEmailRead200>(getMarkInboundEmailReadUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(markInboundEmailReadBody),
+  });
+};
+
+export const getMarkInboundEmailReadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markInboundEmailRead>>,
+    TError,
+    { id: string; data: BodyType<MarkInboundEmailReadBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markInboundEmailRead>>,
+  TError,
+  { id: string; data: BodyType<MarkInboundEmailReadBody> },
+  TContext
+> => {
+  const mutationKey = ["markInboundEmailRead"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markInboundEmailRead>>,
+    { id: string; data: BodyType<MarkInboundEmailReadBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return markInboundEmailRead(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkInboundEmailReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markInboundEmailRead>>
+>;
+export type MarkInboundEmailReadMutationBody =
+  BodyType<MarkInboundEmailReadBody>;
+export type MarkInboundEmailReadMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark a received email as read or unread
+ */
+export const useMarkInboundEmailRead = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markInboundEmailRead>>,
+    TError,
+    { id: string; data: BodyType<MarkInboundEmailReadBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markInboundEmailRead>>,
+  TError,
+  { id: string; data: BodyType<MarkInboundEmailReadBody> },
+  TContext
+> => {
+  return useMutation(getMarkInboundEmailReadMutationOptions(options));
 };
 
 /**

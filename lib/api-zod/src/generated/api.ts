@@ -413,6 +413,98 @@ export const RemoveSuppressionParams = zod.object({
 });
 
 /**
+ * @summary Receive an inbound email via webhook (API key auth)
+ */
+export const ReceiveInboundEmailQueryParams = zod.object({
+  apiKey: zod.coerce.string().optional(),
+});
+
+export const ReceiveInboundEmailHeader = zod.object({
+  "x-api-key": zod.string().optional(),
+});
+
+export const ReceiveInboundEmailBody = zod.object({
+  from: zod.string().optional(),
+  to: zod.string().optional(),
+  subject: zod.string().optional(),
+  html: zod.string().optional(),
+  text: zod.string().optional(),
+  headers: zod.string().optional(),
+});
+
+export const ReceiveInboundEmailResponse = zod.object({
+  id: zod.string(),
+  status: zod.string(),
+});
+
+/**
+ * @summary List received emails
+ */
+export const ListInboundEmailsQueryParams = zod.object({
+  page: zod.coerce.number().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListInboundEmailsResponse = zod.object({
+  emails: zod.array(
+    zod.object({
+      id: zod.string(),
+      fromAddress: zod.string(),
+      toAddress: zod.string(),
+      subject: zod.string(),
+      textBody: zod.string().nullish(),
+      isRead: zod.boolean(),
+      receivedAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Get a received email by ID (auto-marks as read)
+ */
+export const GetInboundEmailParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetInboundEmailResponse = zod.object({
+  id: zod.string(),
+  fromAddress: zod.string(),
+  toAddress: zod.string(),
+  subject: zod.string(),
+  htmlBody: zod.string().nullish(),
+  textBody: zod.string().nullish(),
+  rawHeaders: zod.string().nullish(),
+  isRead: zod.boolean(),
+  receivedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a received email
+ */
+export const DeleteInboundEmailParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Mark a received email as read or unread
+ */
+export const MarkInboundEmailReadParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const MarkInboundEmailReadBody = zod.object({
+  isRead: zod.boolean(),
+});
+
+export const MarkInboundEmailReadResponse = zod.object({
+  id: zod.string(),
+  isRead: zod.boolean(),
+});
+
+/**
  * @summary Check SPF, DKIM, and DMARC records for a domain
  */
 export const checkDnsQueryDkimSelectorDefault = `mail`;
